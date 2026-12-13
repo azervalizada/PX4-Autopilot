@@ -45,6 +45,7 @@ A `—` means the module still accepts the command, but no consumer applies it i
 - `motor stuck` (SIH only) models a stuck rotor with a healthy ESC: the motor is still commanded but produces no thrust, and the ESC stays online, reporting zero RPM.
   Neither the failure detector nor the control allocator is informed; use it to test the [motor not spinning after arming](../config/safety.md#motor-not-spinning-after-arming) check.
   Motors are addressed by motor instance, so `-i 1` targets motor 1.
+  A _partial_ loss of a motor's thrust has no failure type; in SIH it is set with [SIH_MOT_FAIL_ID](../advanced_config/parameter_reference.md#SIH_MOT_FAIL_ID) and [SIH_MOT_FAIL_EFF](../advanced_config/parameter_reference.md#SIH_MOT_FAIL_EFF) (see [SIH](../sim_sih/index.md#partial-loss-of-motor-effectiveness)).
 - `esc off` reports the addressed ESC as offline and blanks its telemetry; `esc wrong` keeps it online but reports implausible telemetry (voltage and current at 10% of the real value, RPM 10x). ESCs are addressed by motor instance (the ESC's actuator function), so `-i 1` targets the ESC driving motor 1.
 - On hardware, ESC injection is applied only by the UAVCAN (DroneCAN) ESC driver; the other ESC drivers (DShot, Cyphal, VOXL, TAP ESC) publish their telemetry unmodified.
 - `can off` takes the addressed CAN bus offline entirely, so every node on it stops responding; the instance selects the bus. Only applied on fmu-v6x-class hardware.

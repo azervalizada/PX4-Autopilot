@@ -481,6 +481,22 @@ void Sih::parameters_updated()
 
 	_T_TAU = _param_sih_t_tau.get();
 
+	const int eff_motor_index = _param_sih_mot_fail_id.get() - 1;
+	const float eff_motor_value = math::constrain(_param_sih_mot_fail_eff.get(), 0.f, 1.f);
+
+	if (eff_motor_index != _eff_motor_index || fabsf(eff_motor_value - _eff_motor_value) > FLT_EPSILON) {
+		const bool was_active = _eff_motor_index >= 0;
+		_eff_motor_index = eff_motor_index;
+		_eff_motor_value = eff_motor_value;
+
+		if (_eff_motor_index >= 0) {
+			PX4_WARN("motor %d effectiveness %.2f", _eff_motor_index + 1, (double)_eff_motor_value);
+
+		} else if (was_active) {
+			PX4_INFO("motor effectiveness restored");
+		}
+	}
+
 	_v_wind_N = Vector3f(_param_sih_wind_n.get(), _param_sih_wind_e.get(), 0.f);
 }
 
@@ -503,6 +519,11 @@ void Sih::read_motors(const float dt)
 
 				} else {
 					float u_sp = actuators_out.output[i];
+
+					if (motor_index >= 0 && motor_index == _eff_motor_index) {
+						u_sp *= _eff_motor_value; // partial loss of effectiveness (SIH_MOT_FAIL_ID/EFF)
+					}
+
 					_u[i] = _u[i] + dt / _T_TAU * (u_sp - _u[i]); // first order transfer function with time constant tau
 				}
 			}

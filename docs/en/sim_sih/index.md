@@ -153,6 +153,23 @@ param set SYS_FAILURE_EN 1
 failure gyro drift -i 1
 ```
 
+#### Partial Loss of Motor Effectiveness
+
+<Badge type="tip" text="main (PX4 v2.0)" />
+
+SIH can make one motor deliver only a fraction of its commanded output, as a damaged propeller or a degraded motor or ESC would, without telling the autopilot.
+Set [`SIH_MOT_FAIL_EFF`](../advanced_config/parameter_reference.md#SIH_MOT_FAIL_EFF) to the fraction that remains and then [`SIH_MOT_FAIL_ID`](../advanced_config/parameter_reference.md#SIH_MOT_FAIL_ID) to the motor (1-based, as for `failure motor`); the change takes effect in flight, and SIH logs it.
+For example, to halve the thrust of motor 1:
+
+```sh
+param set SIH_MOT_FAIL_EFF 0.5
+param set SIH_MOT_FAIL_ID 1
+```
+
+Set `SIH_MOT_FAIL_ID` back to `0` to restore the motor.
+Thrust, reaction torque and the reported RPM all scale with the effectiveness.
+Unlike `failure motor stuck`, which removes all thrust, this tests how the controllers and the allocator cope with a rotor that still works but less than they expect.
+
 #### Set Custom Takeoff Location
 
 The default takeoff location can be set using environment variables:

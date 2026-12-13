@@ -160,6 +160,8 @@ private:
 	bool _distance_sensor_blocked{false};
 	bool _optical_flow_blocked{false};
 	uint16_t _stuck_motor_mask{0};
+	int _eff_motor_index{-1};      // 0-based motor index with reduced effectiveness, -1 for none
+	float _eff_motor_value{1.f};
 
 	// hard constants
 	static constexpr uint16_t NUM_ACTUATORS_MAX = 9;
@@ -415,6 +417,8 @@ private:
 		(ParamFloat<px4::params::SIH_OF_NOISE>) _param_sih_of_noise,
 		(ParamFloat<px4::params::SIH_OF_H_MAX>) _param_sih_of_h_max,
 		(ParamFloat<px4::params::SIH_T_TAU>) _param_sih_t_tau,
+		(ParamInt<px4::params::SIH_MOT_FAIL_ID>) _param_sih_mot_fail_id,
+		(ParamFloat<px4::params::SIH_MOT_FAIL_EFF>) _param_sih_mot_fail_eff,
 		// forward propeller
 		(ParamFloat<px4::params::SIH_F_T_MAX>) _param_sih_f_t_max,
 		(ParamFloat<px4::params::SIH_F_Q_MAX>) _param_sih_f_q_max,
